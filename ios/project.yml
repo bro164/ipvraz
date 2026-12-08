@@ -1,0 +1,25 @@
+name: IVRClone
+options:
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  IVRClone:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mikhail.ivrclone
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: IVRClone
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSLocalNetworkUsageDescription: Подключение к ПК с SteamVR по Wi-Fi
+        NSCameraUsageDescription: Камера нужна для трекинга рук (GrassVR)

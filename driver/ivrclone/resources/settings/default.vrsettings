@@ -1,0 +1,16 @@
+{
+	"driver_ivrclone": {
+		"enable": true,
+		"port": 9944,
+		"bitrate_mbps": 30,
+		"fps": 60
+	},
+	"ivrclone_display": {
+		"window_x": 0,
+		"window_y": 0,
+		"window_width": 1792,
+		"window_height": 828,
+		"render_width": 1344,
+		"render_height": 1242
+	}
+}
