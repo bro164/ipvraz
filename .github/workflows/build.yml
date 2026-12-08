@@ -1,0 +1,48 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  driver:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/ValveSoftware/openvr.git openvr
+          Invoke-WebRequest -Uri https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl-shared.zip -OutFile ff.zip
+          Expand-Archive ff.zip -DestinationPath ff
+      - name: Build
+        shell: pwsh
+        run: |
+          $ff = (Resolve-Path ff/ffmpeg-master-latest-win64-gpl-shared).Path
+          $ov = (Resolve-Path openvr/headers).Path
+          cmake -S driver -B build -A x64 "-DFFMPEG_DIR=$ff" "-DOPENVR_INC=$ov"
+          cmake --build build --config Release
+      - name: Package
+        shell: pwsh
+        run: |
+          $d = "package/ivrclone"
+          New-Item -ItemType Directory -Force "$d/bin/win64" | Out-Null
+          Copy-Item -Recurse driver/ivrclone/* $d
+          Copy-Item build/Release/driver_ivrclone.dll "$d/bin/win64/"
+          Copy-Item "ff/ffmpeg-master-latest-win64-gpl-shared/bin/*.dll" "$d/bin/win64/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ivrclone-driver
+          path: package
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Build unsigned ipa
+        run: |
+          cd ios
+          xcodegen generate
+          xcodebuild -project IVRClone.xcodeproj -scheme IVRClone -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/IVRClone.app Payload/
+          zip -qr IVRClone.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IVRClone-ipa
+          path: ios/IVRClone.ipa
